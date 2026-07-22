@@ -1,0 +1,11 @@
+pandas
+matplotlib 
+scipy
+scikit-learn
+
+# for LDA
+setuptools 
+wheel 
+cython
+numpy
+pkuseg # --no-build-isolation
