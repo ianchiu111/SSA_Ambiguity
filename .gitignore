@@ -113,6 +113,7 @@ memo.*
 
 
 # secret data
+secret/
 data/
 *.csv
 evaluation_results/
