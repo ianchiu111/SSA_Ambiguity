@@ -18,7 +18,7 @@ pkuseg==0.0.25
 # pyLDAvis==3.4.1
 requests==2.34.2
 scikit-learn==1.8.0
-# tqdm==4.68.2
+tqdm==4.68.2
 # wheel==0.46.3
 
 

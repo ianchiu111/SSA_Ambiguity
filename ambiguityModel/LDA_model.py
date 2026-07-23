@@ -1,3 +1,8 @@
+
+"""
+run `python -m ambiguityModel.LDA_model` to execute the LDA model
+"""
+
 import os
 import re
 import joblib
@@ -7,7 +12,7 @@ import pkuseg
 from sklearn.feature_extraction.text import CountVectorizer
 from sklearn.decomposition import LatentDirichletAllocation
 
-from models.secret.stop_words import get_stop_words
+from ambiguityModel.models.secret.stop_words import get_stop_words
 
 class LDA_Model:
     def __init__(self, topics: int):
@@ -29,6 +34,9 @@ class LDA_Model:
         # stopwords and segmenter
         self.chinese_stopwords, self.english_stopwords = get_stop_words()
         self.chinese_segmenter = pkuseg.pkuseg()
+
+        # use a cache to store preprocessed documents to avoid redundant processing
+        self.preprocessed_cache = {}
 
     @staticmethod
     def tokenizer(txt: str):
@@ -102,6 +110,19 @@ class LDA_Model:
         return result
 
 
+    def build_keyword_cache(self, keyword_list: list[str]):
+        """
+        Build keyword preprocessing cache to avoid redundant processing during inference.
+        - to fix bottleneck
+        """
+        print("🔁 Building keyword preprocessing cache...")
+        for k in keyword_list:
+            parsed_str = self.preprocess_text(k)
+            self.preprocessed_cache[k] = set(parsed_str.split())
+
+        print(f"✅ Cache built for {len(keyword_list)} keywords.")
+
+
     def train_lda_model(self, _exist: bool):
         """
         Train the LDA model using the cleaned corpus.
@@ -151,16 +172,21 @@ class LDA_Model:
         else:
             raise ValueError("❌ Invalid input type. Please provide a string or a list of strings.")
 
-        inf_input = self.preprocess_text(inf_input)
         X = self.vectorizer.transform([inf_input])
         topic_distribution = self.lda.transform(X)
         scores = topic_distribution[0]
         entropy = -np.sum(scores * np.log(scores))
-        print("Entropy:", entropy)
+        print(f"Entropy: {entropy}")
 
         return entropy
 
+
+    def build_keyword_mapper(self):
+        pass
+
 if __name__ == "__main__":
     lda_model = LDA_Model(topics=20)
-    lda_model.train_lda_model(_exist=True)
-    res = lda_model.test_lda_model("AI")
+    lda_model.train_lda_model(_exist=False)
+    input = "AI"
+    inf_input = lda_model.preprocess_text(input)
+    res = lda_model.test_lda_model(inf_input)
