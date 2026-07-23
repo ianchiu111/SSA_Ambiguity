@@ -167,7 +167,7 @@ class LDA_Model:
 
         if isinstance(input, str):
             inf_input = input
-        elif isinstance(input, list[str]):
+        elif isinstance(input, list):
             inf_input = " ".join(input)
         else:
             raise ValueError("❌ Invalid input type. Please provide a string or a list of strings.")
@@ -176,7 +176,6 @@ class LDA_Model:
         topic_distribution = self.lda.transform(X)
         scores = topic_distribution[0]
         entropy = -np.sum(scores * np.log(scores))
-        print(f"Entropy: {entropy}")
 
         return entropy
 
