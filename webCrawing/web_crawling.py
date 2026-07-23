@@ -17,7 +17,7 @@ class web_crawler:
         self.HEADERS = get_headers()
 
         # save the crawled website contents
-        self.folder_path = "data/website_contents/"
+        self.folder_path = "data/corpus/website_contents/"
         os.makedirs(self.folder_path, exist_ok=True)
 
 
