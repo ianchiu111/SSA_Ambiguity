@@ -5,6 +5,8 @@ Example:
 ex1: 35 keywords, MAX_TRY = 100000, chunk_size = 100000, N = 1 ~ 35 --> spend 12 mins
 ex2: 56 keywords, MAX_TRY = 100000, chunk_size = 100000, N = 1 ~ 56 --> spend 22 mins 
 ex3: 70 keywords, MAX_TRY = 100000, chunk_size = 100000, N = 1 ~ 70 --> spend 32 mins
+
+run `python main.py` to execute the script.
 """
 
 import os
