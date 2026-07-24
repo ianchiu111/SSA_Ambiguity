@@ -28,3 +28,7 @@ No .env file needed in this repo.
     - topic entropy
 3. run `python main.py` to execute the script and get the regression result.
 
+## Future Work
+1. Because the measurement of lda topic model is followed by the literature, this project will try other language model to quantify the keyword ambiguity.
+    - ex1: BERT
+
