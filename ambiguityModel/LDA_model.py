@@ -7,6 +7,7 @@ import os
 import re
 import joblib
 import numpy as np
+import pandas as pd
 import pkuseg
 
 from sklearn.feature_extraction.text import CountVectorizer
@@ -19,6 +20,10 @@ class LDA_Model:
 
         # corpus
         self.corpus_folder = "data/corpus/"
+
+        # mappers
+        self.mapper_folder = "data/keywordMapper/"
+        os.makedirs(self.mapper_folder, exist_ok=True)
 
         # models
         self.N_topic = topics
@@ -180,12 +185,39 @@ class LDA_Model:
         return entropy
 
 
-    def build_keyword_mapper(self):
-        pass
+    def build_keyword_mapper(self, keywords: list[str], csv_path: str) -> None:
+        """
+        Build a keyword mapper that maps each keyword to its length and topic entropy.
+        - keyword: str
+        - length: int = how many words in the keyword, split by space
+        - topic_entropy: float
+        """
+
+        df = pd.DataFrame(columns=["keyword", "keyword_length", "topic_entropy"])
+
+        for keyword in keywords:
+            length = len(keyword.split())
+            inf_input = lda_model.preprocess_text(keyword)
+            topic_entropy = self.test_lda_model(inf_input)
+            df = pd.concat([df, pd.DataFrame([{"keyword": keyword, "keyword_length": length, "topic_entropy": topic_entropy}])], ignore_index=True)
+
+        df.sort_values(by="topic_entropy", ascending=False, inplace=True)
+        df.to_csv(csv_path, encoding="utf-8", index=False)
 
 if __name__ == "__main__":
     lda_model = LDA_Model(topics=20)
-    lda_model.train_lda_model(_exist=False)
-    input = "AI"
+
+    # Case 1: main ambiguity testing
+    lda_model.train_lda_model(_exist=True)
+    input = "4 gle"
     inf_input = lda_model.preprocess_text(input)
     res = lda_model.test_lda_model(inf_input)
+    print(f"Topic Entropy for '{input}': {res}")
+
+    # Case 2: build keyword mapper
+    campaign_sets = [("wireless", "3212-Wireless"), ("energy_saving", "3266-ES"), ("ai", "3160-AI")]
+    for campaign_type, campaign_code in campaign_sets:
+
+        google_df = pd.read_csv(f"data/clean_keywordPerformance/Cleaned_GA_{campaign_code}.csv")
+        keyword_list = google_df["Keyword"].unique().tolist()
+        lda_model.build_keyword_mapper(keywords = keyword_list, csv_path = f"data/keywordMapper/keyword_mapper_{campaign_code}.csv")

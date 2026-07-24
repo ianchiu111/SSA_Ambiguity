@@ -45,8 +45,10 @@ class RegressionModel:
             # moderation
             if isinstance(X, pd.DataFrame):
                 Moderation = X.multiply(M, axis=0)
+                Moderation.columns = [f"{col}_x_{M.name}" for col in Moderation.columns]
             else:
                 Moderation = X * M
+                Moderation.name = f"{X.name}_x_{M.name}"
 
             X_combined = pd.concat([X, M, Moderation], axis=1)
 

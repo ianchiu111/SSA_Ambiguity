@@ -109,7 +109,7 @@ def generate_all_campaigns_csv():
 
     for campaign_type, campaign_code in campaign_sets:
         print(f"Aggregating {campaign_type} campaign,")
-        
+
         result_path = os.path.join("data/portfolio_metrics/", f"{campaign_code}.csv")
         if os.path.exists(result_path):
             campaign_df = pd.read_csv(result_path, usecols=['keyword_numbers', 'keyword_length', 'topic_entropy', 'average_topic_entropy', 'avg_CTR'])
@@ -126,18 +126,17 @@ if __name__ == "__main__":
     mp.set_start_method("spawn", force=True)
 
     # campaign types and codes
-    # campaign_sets = [("wireless", "3212-Wireless"), ("energy_saving", "3266-ES"), ("ai", "3160-AI"), ("all_campaigns", "all_campaigns")]
-    campaign_sets = [("all_campaigns", "all_campaigns")]
+    campaign_sets = [("wireless", "3212-Wireless"), ("energy_saving", "3266-ES"), ("ai", "3160-AI"), ("all_campaigns", "all_campaigns")]
 
     # folder paths
     output_dir = "data/portfolio_metrics/"
     os.makedirs(output_dir, exist_ok=True)
 
     # model
-    lda_model = LDA_Model(20)
+    lda_model = LDA_Model(topics=20)
 
     # worker settings
-    workers = os.cpu_count() - 2
+    workers = os.cpu_count() - 1
 
     # MAX_TRY is optional, (None, int)
     MAX_TRY = 100000
@@ -145,31 +144,37 @@ if __name__ == "__main__":
     
     for campaign_type, campaign_code in campaign_sets:
 
+        result_path = os.path.join(output_dir, f"{campaign_code}.csv")
+
         if campaign_type != "all_campaigns":
-
-            result_path = os.path.join(output_dir, f"{campaign_code}.csv")
-
             print(f"🔁 Starting processing {campaign_type} campaign.")
 
             # (1) Load necessary data
+            ## 1.1 Load Keyword Performance Data
             google_df = pd.read_csv(f"data/clean_keywordPerformance/Cleaned_GA_{campaign_code}.csv")
+            keyword_list = google_df["Keyword"].unique().tolist()
+            keyword_size = len(keyword_list)
 
-            keyword_mapper_df = pd.read_csv(f"data/keywordMapper/keyword_mapper_{campaign_code}.csv")
-            length_mapper = keyword_mapper_df.set_index("keyword")["keyword_length"].to_dict()
-            entropy_mapper = keyword_mapper_df.set_index("keyword")["topic_entropy"].to_dict()
+            ## 1.2 Load Keyword Mapper
+            ### if the file does not exist, generate the keyword mapper
+            if not os.path.exists(f"data/keywordMapper/keyword_mapper_{campaign_code}.csv"):
+                lda_model.build_keyword_mapper(keywords = keyword_list, csv_path = f"data/keywordMapper/keyword_mapper_{campaign_code}.csv")
+
+            else:
+                keyword_mapper_df = pd.read_csv(f"data/keywordMapper/keyword_mapper_{campaign_code}.csv")
+                length_mapper = keyword_mapper_df.set_index("keyword")["keyword_length"].to_dict()
+                entropy_mapper = keyword_mapper_df.set_index("keyword")["topic_entropy"].to_dict()
 
 
             # (2) Data preprocessing and matrix construction
 
-            ## 1. Time Indexing (⚠️ Construct the col of orderym can transfer to data preprocessing)
+            ## 1. Time Indexing
             google_df['orderym'] = (google_df['Year'].astype(str) + google_df['Month'].astype(str).str.zfill(2)).astype(int)
             unique_orderym = sorted(google_df['orderym'].unique())
             time_to_idx = {yyyymm: i for i, yyyymm in enumerate(unique_orderym)}
 
 
             ## 2. Keyword Indexing
-            keyword_list = google_df["Keyword"].unique().tolist()
-            keyword_size = len(keyword_list)
             keyword_to_idx = {k: i for i, k in enumerate(keyword_list)}
             ### 2.1 Build Keyword Preprocessing Cache
             lda_model.build_keyword_cache(keyword_list)
@@ -245,7 +250,6 @@ if __name__ == "__main__":
 
         else:
             generate_all_campaigns_csv()
-            result_path = os.path.join(output_dir, f"{campaign_code}.csv")
 
         # (4) Regression Analysis
         print("🔁 Performing Regression Analysis...")
