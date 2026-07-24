@@ -1,4 +1,5 @@
 ## Project Overview
+Hello! I'm YuChen.
 This project aims to follow the [Gong et al. (2018)](https://www.jstor.org/stable/26635054) to examine the association between keyword ambiguity and average CTR.
 
 ### Dataset
